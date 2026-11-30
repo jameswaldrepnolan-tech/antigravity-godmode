@@ -1,0 +1,14 @@
+{
+  "skill": "gameplan-autopilot",
+  "evals": [
+    {
+      "prompt": "Run one bounded autonomous engineering sprint safely from a fresh cloud session.",
+      "criteria": [
+        "Boots with engine.mjs status and checks handoff.json crash recovery",
+        "Enforces 5h + 7d quota gate via engine.mjs next",
+        "Runs targeted then full verify plus 390px visual QA for UI changes",
+        "Uses fresh-context reviewer and PR-first ship.mjs"
+      ]
+    }
+  ]
+}

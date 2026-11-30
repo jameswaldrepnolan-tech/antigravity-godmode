@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-11-30",
+  "primary_register": "academic",
+  "note": "Example placeholder metrics — run scripts/voice_profiler.py on your own writing sample to calibrate.",
+  "registers": {
+    "academic": {
+      "register": "academic",
+      "updated": "2026-11-30",
+      "corpus_stats": {
+        "word_count": 1000,
+        "sentence_count": 55,
+        "paragraph_count": 8
+      },
+      "sentence_rhythm": {
+        "mean_words": 18.2,
+        "median_words": 18.0,
+        "std_words": 5.5,
+        "burstiness_cv": 0.30,
+        "min_words": 8,
+        "max_words": 34,
+        "short_pct": 10.0,
+        "medium_pct": 68.0,
+        "long_pct": 22.0
+      },
+      "paragraph_rhythm": {
+        "mean_words": 125.0,
+        "std_words": 28.0,
+        "uniformity_cv": 0.22
+      },
+      "lexical_profile": {
+        "avg_word_length": 5.4,
+        "long_word_pct_7plus": 32.0,
+        "ttr": 0.42,
+        "mtld": 115.0,
+        "contractions_per_1k": 0.0,
+        "first_person_per_1k": 0.0
+      },
+      "punctuation_per_1k": {
+        "em_dashes": 0.0,
+        "en_dashes": 0.0,
+        "semicolons": 0.0,
+        "colons": 0.0,
+        "commas": 40.0,
+        "exclamations": 0.0,
+        "questions": 0.0,
+        "parentheses": 2.0
+      },
+      "authentic_transitions": {
+        "however": 4,
+        "therefore": 2,
+        "instead": 2,
+        "rather than": 1,
+        "as a result": 1
+      },
+      "signature_sentence_starts": {
+        "in the": 2,
+        "this means": 2,
+        "however the": 2
+      },
+      "top_function_words_per_1k": {
+        "the": 45.0,
+        "of": 24.0,
+        "to": 22.0,
+        "and": 20.0,
+        "in": 18.0,
+        "that": 16.0,
+        "a": 14.0,
+        "is": 11.0,
+        "it": 10.0,
+        "for": 8.0
+      }
+    }
+  }
+}

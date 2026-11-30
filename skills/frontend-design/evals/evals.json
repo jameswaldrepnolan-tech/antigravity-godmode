@@ -1,0 +1,14 @@
+{
+  "skill": "frontend-design",
+  "evals": [
+    {
+      "prompt": "Redesign a mobile dashboard screen without generic AI-slop cards.",
+      "criteria": [
+        "Defines a compact 5-line brief and rejects AI-slop tells",
+        "Enforces 390px fit, >=44px tap targets, >=16px inputs, and WCAG AA contrast",
+        "Designs all 6 UI states (loading, empty, populated, error, success, offline)",
+        "Requires Playwright screenshot capture and view_file visual inspection"
+      ]
+    }
+  ]
+}

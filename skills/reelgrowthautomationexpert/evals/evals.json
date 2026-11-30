@@ -1,0 +1,14 @@
+{
+  "skill": "reelgrowthautomationexpert",
+  "evals": [
+    {
+      "prompt": "Plan a high-retention Instagram Reel workflow for a small account that avoids AI slop and burns minimal LLM tokens.",
+      "criteria": [
+        "Optimizes for DM sends, saves, and 1.3s Frame 0 fixation window",
+        "Rotates audience cohorts to prevent fatigue",
+        "Offloads TTS, Whisper, -14 LUFS loudness, and rendering to 0-token cloud scripts",
+        "Caps automated re-render retries at 2 and defaults to human approval mode"
+      ]
+    }
+  ]
+}

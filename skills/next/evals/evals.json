@@ -1,0 +1,14 @@
+{
+  "skill": "next",
+  "evals": [
+    {
+      "prompt": "User opens a fresh cloud chat and types /next.",
+      "criteria": [
+        "Runs engine.mjs status and git status -sb without scanning directories",
+        "Resumes uncommitted or active handoff.json work before starting new tasks",
+        "Enforces 5h + 7d quota gate before claiming queued work",
+        "Ships via PR-first pipeline and saves clean handoff.json"
+      ]
+    }
+  ]
+}

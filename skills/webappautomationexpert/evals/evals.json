@@ -1,0 +1,14 @@
+{
+  "skill": "webappautomationexpert",
+  "evals": [
+    {
+      "prompt": "Design a zero-cost cloud autonomous coding loop for Google Antigravity with weekly quota protection.",
+      "criteria": [
+        "Separates 0-token deterministic scripts from LLM turns",
+        "Enforces 5h + 7d weekly % remaining reserve floor (<=25% pause)",
+        "Enforces single-writer invariant (Workspace: inherit)",
+        "Includes 390px visual QA and fresh-context reviewer gate"
+      ]
+    }
+  ]
+}

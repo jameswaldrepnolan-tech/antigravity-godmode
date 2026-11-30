@@ -1,0 +1,14 @@
+{
+  "skill": "reel",
+  "evals": [
+    {
+      "prompt": "Produce a 30-second 1080x1920 vertical explainer Reel with Kokoro voice and word-timed captions.",
+      "criteria": [
+        "Requires human approval on both Script and Storyboard",
+        "Uses frame-driven Remotion motion with IG safe zones (220/420/140px)",
+        "Enforces -14 LUFS loudness, dead-spot check, and viral gate with max 2 retries",
+        "Uses env-configured review delivery with zero hardcoded personal emails"
+      ]
+    }
+  ]
+}

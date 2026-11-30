@@ -1,0 +1,14 @@
+{
+  "skill": "idea",
+  "evals": [
+    {
+      "prompt": "User says: /idea fix broken mobile nav drawer and also make a reel about 6am practice.",
+      "criteria": [
+        "Splits into 2 atomic items without scanning the repo",
+        "Runs 0-token gh issue list deduplication check before creating",
+        "Routes bug to app repo with --bug and reel to content repo",
+        "Uses structured agent-ready issue body with acceptance criteria"
+      ]
+    }
+  ]
+}
