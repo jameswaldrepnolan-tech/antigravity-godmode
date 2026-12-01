@@ -1,10 +1,38 @@
 # Antigravity Godmode
 
-> Cloud-native AI agent skills, deterministic CLI engines, and deep subject expertise systems for Google Antigravity & Claude Code.
+> Cloud-and-laptop-ready AI Efficiency & Self-Improvement Operating System for **Google Antigravity** (App, CLI, IDE) and **Claude Code**.
 
-A complete, battle-tested collection of **23 cloud-native AI agent skills, 6 deterministic Python CLI engines, 3 deep subject expertise packages, 2 specialized subagents, and 1 conditional rule** built for **Google Antigravity** (and compatible with Claude Code).
+A complete, battle-tested collection of **24 cloud-native AI agent skills, 6 deterministic Python CLI engines, 4 deep subject expertise packages, 2 specialized subagents, 1 conditional rule, a reusable Master Prompt template, cross-platform 1-command installers, a zero-dependency repo retrofitter, and a GitHub Actions Agent Ops Gate**.
 
-Built around one core principle: **separate 0-token deterministic infrastructure from LLM reasoning**—so agents acquire verified domain mastery, audit their own configs and git diffs, preserve authentic voice, and ship mobile-verified software and vertical video content without burning token quotas or cutting corners.
+Built around one core principle: **separate 0-token deterministic infrastructure from LLM reasoning**—so agents acquire verified domain mastery, audit their own configs and git diffs, preserve authentic voice, and ship verified software without burning token quotas or cutting corners.
+
+---
+
+## 1-Command Install (Laptop & Cloud)
+
+### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/jameswaldrepnolan-tech/antigravity-godmode/main/scripts/install.ps1 | iex
+```
+
+### macOS / Linux / Cloud (GitHub Codespaces, VMs, Containers)
+```bash
+curl -fsSL https://raw.githubusercontent.com/jameswaldrepnolan-tech/antigravity-godmode/main/scripts/install.sh | bash
+```
+
+Both installers automatically:
+1. Clone (or fast-forward update) `antigravity-godmode` into `~/antigravity-godmode`.
+2. Sync all skills and deterministic engines into `~/.gemini/config/skills/`.
+3. Verify zero config errors and zero trigger collisions using `skill-studio`'s Config Doctor (`ag_doctor.py`).
+
+### Retrofit Any Existing or New Repo (Windows, macOS, Linux)
+```bash
+# Preview changes safely without touching disk:
+python ~/antigravity-godmode/scripts/bootstrap_repo.py --target /path/to/repo --dry-run --with-ci
+
+# Apply AGENTS.md (<200 lines), flat .agents/rules/*.md, fail-open .agents/hooks.json, and GitHub Actions gate:
+python ~/antigravity-godmode/scripts/bootstrap_repo.py --target /path/to/repo --with-ci
+```
 
 ---
 
@@ -24,10 +52,11 @@ Built around one core principle: **separate 0-token deterministic infrastructure
 Lightweight slash-command triggers for `expertise-engine`:
 - [`expert`](skills/expert/SKILL.md) (`/expert`), [`expert-learn`](skills/expert-learn/SKILL.md), [`expert-apply`](skills/expert-apply/SKILL.md), [`expert-eval`](skills/expert-eval/SKILL.md), [`expert-update`](skills/expert-update/SKILL.md), [`expert-status`](skills/expert-status/SKILL.md), [`expert-help`](skills/expert-help/SKILL.md)
 
-## 3. Deep Subject Expertise Packages (3)
+## 3. Deep Subject Expertise Packages (4)
 
 | Package | Benchmarked / Verified | Domain |
 |---|---|---|
+| **[`expert-agent-ops-reliability`](skills/expert-agent-ops-reliability/SKILL.md)** | `12-point audit + evals` | Automatic Antigravity reliability engineering: Config Doctor, mechanical proof-carrying hooks, anti-bloat reflexion loops, and zero-pollution `repo-cortex`. |
 | **[`expert-agent-self-improvement`](skills/expert-agent-self-improvement/SKILL.md)** | `100% vs 43% baseline` | Coding-agent session post-mortems, trajectory mining, failure taxonomy, and safe self-improvement loops. |
 | **[`expert-antigravity-prompting`](skills/expert-antigravity-prompting/SKILL.md)** | `100% vs 33% baseline` | High-precision Antigravity prompts, rules, skills, verification loops, and multi-agent orchestration. |
 | **[`expert-ai-detection-humanization`](skills/expert-ai-detection-humanization/SKILL.md)** | `5 references + workflow` | Statistical/neural AI detection mechanics, stylometry, voice matching, and humanization anti-patterns. |
@@ -44,25 +73,19 @@ Lightweight slash-command triggers for `expertise-engine`:
 | **[`reel`](skills/reel/SKILL.md)** | `/reel` | End-to-end `1080×1920` Remotion vertical video production pipeline (trend scouting, viral gate, Kokoro/ElevenLabs/recorded voice + Whisper timestamps, storyboard approval, `-14 LUFS` audio, deterministic QA). |
 | **[`next`](skills/next/SKILL.md)** | `/next` | Zero-waste, crash-safe, quota-aware session resume skill for picking up interrupted work or claiming the next highest-ROI queued task in a fresh chat. |
 
-## 5. Supporting Subagents & Rules
+## 5. Prompts, Installers, CI Gate, Subagents & Rules
 
+- **[`prompts/MONEY_OS_MASTER_PROMPT.md`](prompts/MONEY_OS_MASTER_PROMPT.md)** — Public-safe, copy-paste master operating prompt combining Explore -> Plan -> Execute, exact verification loops, `proof-engine`, `repo-cortex`, and `reflexion-engine`.
+- **[`scripts/install.ps1`](scripts/install.ps1)** & **[`scripts/install.sh`](scripts/install.sh)** — Cross-platform 1-command installers for Windows, macOS, Linux, and cloud environments.
+- **[`scripts/bootstrap_repo.py`](scripts/bootstrap_repo.py)** — Zero-dependency Python repo retrofitter (`--target`, `--dry-run`, `--force`, `--with-ci`).
+- **[`.github/workflows/agent-ops-gate.yml`](.github/workflows/agent-ops-gate.yml)** — Zero-cost GitHub Actions gate validating `AGENTS.md` (<200 lines), `.agents/rules/*.md` snake_case triggers & quoted globs, `.agents/hooks.json` schema, and secret patterns on every push/PR.
 - **[`agents/reviewer.md`](agents/reviewer.md)** — Fresh-context read-only Adversarial Reviewer (`pro` tier) auditing correctness, security/PII, policy compliance, test integrity, and `390px` visual QA screenshots.
 - **[`agents/scout.md`](agents/scout.md)** — Read-only Product & Codebase Intelligence Scout (`flash` tier) returning `<= 25`-line evidence-backed findings.
 - **[`rules/reel-style.md`](rules/reel-style.md)** — Conditional brand typography, palette, safe-zone, pacing, and `-14 LUFS` loudness standards for vertical video.
 
 ---
 
-## Quick Install & Verification
-
-### Google Antigravity (User-Global — Recommended)
-```bash
-mkdir -p ~/.gemini/skills
-cp -r skills/* ~/.gemini/skills/
-
-# Verify zero config errors and zero trigger collisions:
-python3 ~/.gemini/skills/skill-studio/scripts/ag_doctor.py audit
-python3 ~/.gemini/skills/skill-studio/scripts/ag_doctor.py collisions
-```
+## Manual / Repo-Level Install Alternatives
 
 ### Google Antigravity (Repo-Level for Cloud Remote Agents)
 ```bash

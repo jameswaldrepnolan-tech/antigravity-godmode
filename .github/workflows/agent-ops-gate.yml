@@ -1,0 +1,179 @@
+name: Agent Ops Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  agent-ops-validate:
+    name: Validate AGENTS.md, Rules, Hooks & Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run deterministic Agent Ops checks
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          ROOT = Path(".").resolve()
+          VALID_TRIGGERS = {"always_on", "model_decision", "glob", "manual"}
+          CAMEL_TRIGGERS = {"alwaysOn", "modelDecision"}
+          VALID_EVENTS = {
+              "SessionStart",
+              "PreInvocation",
+              "PreToolUse",
+              "PostToolUse",
+              "PostInvocation",
+              "Stop",
+          }
+          MATCHER_EVENTS = {"PreToolUse", "PostToolUse"}
+
+          SECRET_PATTERNS = [
+              ("Private Key Block", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]{20,}")),
+              ("AWS Access Key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+              ("GitHub Token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b")),
+              ("OpenAI/Stripe Secret Key", re.compile(r"\bsk-[A-Za-z0-9_-]{24,}\b")),
+              ("Slack Token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{20,}\b")),
+              ("Google API Key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
+              ("Hardcoded Bearer Token", re.compile(r"Authorization:\s*Bearer\s+[A-Za-z0-9._-]{24,}")),
+          ]
+
+          errors = []
+
+          # 1. Validate AGENTS.md / GEMINI.md line budget (<200 lines)
+          for cfg_name in ("AGENTS.md", "GEMINI.md"):
+              cfg = ROOT / cfg_name
+              if cfg.is_file():
+                  lines = cfg.read_text(encoding="utf-8", errors="replace").splitlines()
+                  if len(lines) >= 200:
+                      errors.append(f"{cfg_name}: {len(lines)} lines (must be < 200 lines)")
+                  else:
+                      print(f"OK  {cfg_name}: {len(lines)} lines (< 200)")
+
+          # 2. Validate .agents/rules/*.md frontmatter, snake_case trigger, quoted globs, flat layout
+          rules_dir = ROOT / ".agents" / "rules"
+          if rules_dir.is_dir():
+              for sub in sorted(rules_dir.iterdir()):
+                  if sub.is_dir() and list(sub.rglob("*.md")):
+                      errors.append(
+                          f".agents/rules/{sub.name}/: nested rule folders are ignored by Antigravity (keep rules flat)"
+                      )
+
+              for rf in sorted(rules_dir.glob("*.md")):
+                  text = rf.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+                  if not text.startswith("---\n") or "\n---" not in text[4:]:
+                      errors.append(f".agents/rules/{rf.name}: missing YAML frontmatter")
+                      continue
+                  fm_block = text[4 : text.find("\n---", 4)]
+                  fm_lines = fm_block.splitlines()
+                  trigger_val = ""
+                  for line in fm_lines:
+                      s = line.strip()
+                      if s.startswith("trigger:"):
+                          trigger_val = s.split(":", 1)[1].strip().strip('"').strip("'")
+                      elif s.startswith("globs:"):
+                          raw_glob = s.split(":", 1)[1].strip()
+                          if raw_glob.startswith("*"):
+                              errors.append(
+                                  f".agents/rules/{rf.name}: unquoted glob starting with '*' ({raw_glob})"
+                              )
+                  if not trigger_val:
+                      errors.append(f".agents/rules/{rf.name}: missing 'trigger:' frontmatter key")
+                  elif trigger_val in CAMEL_TRIGGERS:
+                      errors.append(
+                          f".agents/rules/{rf.name}: camelCase trigger '{trigger_val}' is silently ignored (use snake_case)"
+                      )
+                  elif trigger_val not in VALID_TRIGGERS:
+                      errors.append(
+                          f".agents/rules/{rf.name}: invalid trigger '{trigger_val}' (expected {sorted(VALID_TRIGGERS)})"
+                      )
+                  else:
+                      print(f"OK  .agents/rules/{rf.name}: trigger={trigger_val}")
+
+          # 3. Validate .agents/hooks.json JSON & schema
+          hooks_file = ROOT / ".agents" / "hooks.json"
+          if hooks_file.is_file():
+              try:
+                  data = json.loads(hooks_file.read_text(encoding="utf-8"))
+              except json.JSONDecodeError as exc:
+                  errors.append(f".agents/hooks.json: invalid JSON ({exc})")
+              else:
+                  if not isinstance(data, dict):
+                      errors.append(".agents/hooks.json: root must be a JSON object")
+                  elif "hooks" in data and len(data) == 1 and isinstance(data["hooks"], dict):
+                      errors.append(".agents/hooks.json: do not wrap hooks inside a top-level 'hooks' key")
+                  else:
+                      for name, events in data.items():
+                          if not isinstance(events, dict):
+                              errors.append(f".agents/hooks.json: '{name}' must map to an object of lifecycle events")
+                              continue
+                          for ev, entries in events.items():
+                              if ev not in VALID_EVENTS:
+                                  errors.append(f".agents/hooks.json: unknown event '{name}.{ev}'")
+                                  continue
+                              if not isinstance(entries, list):
+                                  errors.append(f".agents/hooks.json: '{name}.{ev}' must be an array")
+                                  continue
+                              if ev in MATCHER_EVENTS:
+                                  for i, grp in enumerate(entries):
+                                      if not isinstance(grp, dict) or not isinstance(grp.get("hooks"), list):
+                                          errors.append(f".agents/hooks.json: '{name}.{ev}[{i}]' must be a matcher group with 'hooks'")
+                              else:
+                                  for i, h in enumerate(entries):
+                                      if not isinstance(h, dict) or h.get("type") != "command" or not h.get("command"):
+                                          errors.append(f".agents/hooks.json: '{name}.{ev}[{i}]' must have type='command' and non-empty 'command'")
+                      print("OK  .agents/hooks.json: valid JSON & Antigravity hook schema")
+
+          # 4. Basic secret-pattern scan across tracked text files
+          SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"}
+          TEXT_EXTS = {
+              ".md", ".txt", ".py", ".sh", ".ps1", ".json", ".yml", ".yaml",
+              ".toml", ".js", ".ts", ".tsx", ".jsx", ".env", ".cfg", ".ini",
+          }
+          scanned = 0
+          for path in ROOT.rglob("*"):
+              if any(part in SKIP_DIRS for part in path.parts):
+                  continue
+              if not path.is_file():
+                  continue
+              if path.suffix.lower() not in TEXT_EXTS and path.name not in ("Makefile", "Dockerfile"):
+                  continue
+              if path.stat().st_size > 2_000_000:
+                  continue
+              rel = path.relative_to(ROOT).as_posix()
+              # Skip self-definition regexes in CI gate / doctor scripts
+              if rel in (
+                  ".github/workflows/agent-ops-gate.yml",
+                  "skills/skill-studio/scripts/ag_doctor.py",
+                  "skills/proof-engine/scripts/proof_cli.py",
+              ):
+                  continue
+              content = path.read_text(encoding="utf-8", errors="replace")
+              scanned += 1
+              for label, pat in SECRET_PATTERNS:
+                  if pat.search(content):
+                      errors.append(f"{rel}: potential secret detected ({label})")
+          print(f"OK  secret scan checked {scanned} files")
+
+          if errors:
+              print("\nAgent Ops Gate FAILED:", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print("\nAgent Ops Gate PASSED.")
+          PY
