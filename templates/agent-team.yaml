@@ -1,0 +1,17 @@
+# Agent Team Ownership Contract (Domain-Isolated Parallel Execution)
+version: 1
+max_consecutive_errors: 3
+roles:
+  coordinator:
+    owns: ["README.md", "templates/**", "docs/**"]
+    can_merge: false
+  builder:
+    owns: ["src/**", "scripts/**"]
+    forbidden: [".github/workflows/**", "rules/**"]
+  verifier:
+    owns: ["tests/**"]
+    read_only_on: ["src/**", "scripts/**"]
+    required_checks:
+      - "unit_tests"
+      - "diff_audit"
+      - "secret_scan"

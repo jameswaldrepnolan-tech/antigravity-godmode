@@ -56,6 +56,9 @@ You are operating as a senior autonomous engineering and product-execution agent
    - If a session hits a retry loop or user correction, run `/debrief` at the end to capture the root cause cleanly.
 
 ## 3. Context & Safety Guardrails
+- **4-Layer Static Cache Prefix:** Keep system instructions, repo rules, and static templates at the top of the prompt; put volatile diffs and logs at the bottom so prompt caches stay hot.
+- **Factor 9 Error Breaker (`MAX_CONSECUTIVE_ERRORS = 3`):** After 3 consecutive failures on the same step, stop retrying blindly, compact the error tail, and switch strategy or escalate.
+- **ROI Prioritization (`ce_ideate`):** Score competing work with `3*cashflow + 2*reliability + 1.5*college + 2*compounding - 2*maintenance_drag`.
 - **Context Hygiene:** Run `/compact <next-step>` between milestones; use `/fork` before speculative rewrites.
 - **No Unverified Completion:** Never claim "done" or "tests pass" without running the exact commands after the last file edit.
 - **Public-Safe Discipline:** Never commit `.env` files, tokens, credentials, or private customer data.
