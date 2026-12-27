@@ -169,6 +169,20 @@ jobs:
                       errors.append(f"{rel}: potential secret detected ({label})")
           print(f"OK  secret scan checked {scanned} files")
 
+          # 5. Prompt-debt scan (no unresolved FIXME/XXX markers in prompts/ or rules/)
+          debt_hits = []
+          for folder in ("prompts", "rules"):
+              d = ROOT / folder
+              if d.is_dir():
+                  for pf in d.rglob("*.md"):
+                      txt = pf.read_text(encoding="utf-8", errors="replace")
+                      if re.search(r"\b(?:FIXME|XXX)\b", txt):
+                          debt_hits.append(pf.relative_to(ROOT).as_posix())
+          if debt_hits:
+              errors.append(f"Prompt debt markers found in: {', '.join(debt_hits)}")
+          else:
+              print("OK  prompt-debt scan clean")
+
           if errors:
               print("\nAgent Ops Gate FAILED:", file=sys.stderr)
               for err in errors:
